@@ -25,20 +25,5 @@ A production-ready Retrieval-Augmented Generation application built with Streaml
 
 ## Project Structure
 
-rag-streamlit-demo/
-├── app.py                   # Main Streamlit application
-├── auth.py                  # API key management utilities
-├── requirements.txt         # Python dependencies
-├── data/
-│   ├── docs/                # Source documents (TXT, PDF)
-│   │   ├── company_policies.txt
-│   │   └── tech_docs.txt
-│   └── faiss_db/            # FAISS index storage
-│       ├── demo_docs_index.faiss
-│       └── demo_docs_metadata.json
-└── rag/                     # RAG pipeline modules
-    ├── ingest.py            # Document ingestion & chunking
-    ├── retrieve.py          # FAISS retrieval & embedding
-    ├── prompts.py           # System prompts for different domains
-    ├── utils.py             # Helper utilities
-    └── __pycache__/
+<img width="798" height="557" alt="image" src="https://github.com/user-attachments/assets/732ef159-cc26-428c-bcef-fc0a71f394d6" />
+
