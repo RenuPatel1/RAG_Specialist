@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+pydantic
+numpy
+streamlit
+faiss-cpu
+langchain-google-genai
+python-dotenv
+pypdf
+numpy
+google-genai

@@ -1,0 +1,452 @@
+[
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-0",
+    "text": "2024-06-27\nGemma 2: Improving Open Language Models\nat a Practical Size\nGemma Team, Google DeepMind1\nIn this work, we introduce Gemma 2, a new addition to the Gemma family of lightweight, state-of-the-art\nopen models, ranging in scale from 2 billion to 27 billion parameters. The 9 billion and 27 billion\nparameter models are available today, with a 2 billion parameter model to be released shortly. In this new\nversion, we provide several technical modifications to our architecture, such as interleaving local-global\nattentions (Beltagy et al., 2020a) and group-query attention (Ainslie et al., 2023). We also train the 2B\nand 9B models with knowledge distillation (Hinton et al., 2015) instead of n"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-1",
+    "text": "th knowledge distillation (Hinton et al., 2015) instead of next token prediction. The\nresulting models deliver the best performance for their size, and even offer competitive alternatives to\nmodels that are 2-3\u00d7 bigger. We release all our models to the community.\n1. Introduction\nLarge language models (LLMs) have demon-\nstrated strong capabilities in language under-\nstanding,generation,andreasoning(Brownetal.,\n2020; Radford et al., 2019; Raffel et al., 2019).\nScaling has been key to this recent progress,\nwith many new capabilities only emerging at\nscale (Brown et al., 2020). The newest large mod-\nels not only reach unprecedented performance\non reasoning benchmarks (Achiam et al., 2023),\nbut t"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-2",
+    "text": "ormance\non reasoning benchmarks (Achiam et al., 2023),\nbut they also demonstrate multimodal and mul-\ntilingual capabilities (Gemini Team, 2024) and\neven the ability to use context lengths of over 1M\ntokens (Gemini Team, 2024).\nSmall-scale models have also shown a rapid\nincrease in performance, but these gains are\nlargelyderivedfromincreasingthelengthoftrain-\ning (Gemma Team, 2024; Jiang et al., 2023; Tou-\nvron et al., 2023). This approach only scales log-\narithmically with dataset size (Hoffmann et al.,\n2022), and the latest small models require up to\n15T tokens to improve the state of the art by less\nthan 1-2% (AI@Meta, 2024).\nYet, these continued improvements provide ev-\nidence that small "
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-3",
+    "text": " these continued improvements provide ev-\nidence that small models are still under-trained.\nIn this work, we explore alternatives to improve\nsmall model performance without solely increas-\ning training length. One solution is to improve\nthe quality of information received by the net-\nwork at each training step by replacing the next\ntoken prediction task with a richer objective.\nInparticular, wefocusoureffortsonknowledge\ndistillation (Hinton et al., 2015), which replaces\nthe one-hot vector seen at each token with the\ndistribution of potential next tokens computed\nfrom a large model. This approach is often used\nto reduce the training time of smaller models by\ngiving them richer gradients. In t"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-4",
+    "text": "time of smaller models by\ngiving them richer gradients. In this work, we\ninstead train for large quantities of tokens with\ndistillation in order to simulate training beyond\nthe number of available tokens. Concretely, we\nuse a large language model as a teacher to train\nsmall models, namely 9B and 2.6B models, on\na quantity of tokens that is more than 50\u00d7 the\ncompute-optimal quantity predicted by the the-\nory (Hoffmann et al., 2022). Along with the mod-\nels trained with distillation, we also release a 27B\nmodel trained from scratch for this work.\nWe also benefit from advances previously used\nin Gemini Team (2023), namely the interleaving\nof global and local attention layers from Beltagy\net al."
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-5",
+    "text": "ing\nof global and local attention layers from Beltagy\net al. (2020a), and the Grouped-Query Atten-\ntion (GQA) mechanism of Ainslie et al. (2023).\nOverall, Gemma 2 significantly advances state-\nof-the-art performance relative to comparable-\nscale open models and are even competitive\nwith some models more than twice their size\n(AI@Meta, 2024; Almazrouei et al., 2023; Jiang\net al., 2023; xAI), across a variety of automated\nbenchmarks and human evaluations. Example\ndomains include question answering (Clark et al.,\n2019; Kwiatkowski et al., 2019), commonsense\nreasoning (Sakaguchi et al., 2019; Suzgun et al.,\n1See Contributions and Acknowledgments section for full author list. Please send correspo"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-6",
+    "text": "ledgments section for full author list. Please send correspondence to gemma-2-report@google.com.\n\u00a9 2024 Google DeepMind. All rights reserved\nGemma 2: Improving Open Language Models at a Practical Size\nParameters 2.6B 9B 27B\nd_model 2304 3584 4608\nLayers 26 42 46\npre-norm yes yes yes\npost-norm yes yes yes\nNon-linearity GeGLU GeGLU GeGLU\nFeedforward dim 18432 28672 73728\nHead type GQA GQA GQA\nNum heads 8 16 32\nNum KV heads 4 8 16\nHead size 256 256 128\nglobal att. span 8192 8192 8192\nsliding window 4096 4096 4096\nVocab size 256128 256128 256128\nTied embedding yes yes yes\nTable 1 | Overview of the main model parameters\nand design choices. See the section on model\narchitectures for more details.\n"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-7",
+    "text": "s. See the section on model\narchitectures for more details.\n2022), mathematics and science (Cobbe et al.,\n2021;Hendrycksetal.,2020),andcoding(Austin\net al., 2021; Chen et al., 2021).\nWhile thorough testing of our models has been\nconducted, these tests cannot cover all applica-\ntions and scenarios in which Gemma 2 may be\nused. Withthisinmind,allGemma2usersshould\nconduct rigorous safety testing specific to their\nuse case before deployment or use.\nIn this technical report, we provide an overview\nof models, including the architecture, training,\nand pre- and post-training recipes for Gemma\n2. We also provide detailed evaluations across a\nwidevarietyofquantitativeandqualitativebench-\nmarks, as wel"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-8",
+    "text": "\nwidevarietyofquantitativeandqualitativebench-\nmarks, as well as both standard academic bench-\nmarksandhuman-preferenceevaluations. Finally,\nwe discuss our approach to safe and responsible\ndeployment and outline the broader implications\nof Gemma 2, its limitations, and advantages.\n2. Model Architecture\nSimilar to previous Gemma models (Gemma\nTeam,2024), theGemma2modelsarebasedona\ndecoder-only transformer architecture (Vaswani\netal.,2017). Wesummarizethemainparameters\nModel Embedding Parameters Non-embedding Parameters\n2.6B 590,118,912 2,024,517,888\n9B 917,962,752 8,324,201,984\n27B 1,180,237,824 26,047,480,320\nTable 2 | Parameter counts for the Gemma mod-\nels. We inherit from the large Gemini"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-9",
+    "text": "nts for the Gemma mod-\nels. We inherit from the large Gemini vocabulary\n(256k entries), that is designed to work on a large\nnumber of languages, hence, the larger embed-\nding parameter counts compared to models that\nare limited to one or a few languages.\nand architecture choices of our models in Table\n1.\nA few architectural elements are similar to the\nfirst version of Gemma models; namely, a context\nlength of 8192 tokens, the use of Rotary Posi-\ntion Embeddings (RoPE) (Su et al., 2021), and\nthe approximated GeGLU non-linearity (Shazeer,\n2020). A few elements differ between Gemma 1\nand Gemma 2, including using deeper networks.\nWe summarize the key differences below.\nLocal Sliding Window and G"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-10",
+    "text": "marize the key differences below.\nLocal Sliding Window and Global Attention.\nWe alternate between a local sliding window at-\ntention (Beltagy et al., 2020a,b) and global at-\ntention (Luong et al., 2015) in every other layer.\nThe sliding window size of local attention layers\nis set to 4096 tokens, while the span of the global\nattention layers is set to 8192 tokens.\nLogit soft-capping. Following Gemini 1.5 (Gem-\nini Team, 2024), we cap logits in each attention\nlayer and the final layer such that the value of\nthe logits stays between \u2212soft_cap and +soft_cap.\nMore specifically, we set the logits as\nlogits \u2190 soft_cap\u2217 tanh(logits/soft_cap).\nFor the 9B and 27B models, we cap attention\nlogits at 50"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-11",
+    "text": "p).\nFor the 9B and 27B models, we cap attention\nlogits at 50.0 and final logits at 30.0. Note that\nattention logit soft-capping is, at the time of pub-\nlication, incompatible with common FlashAtten-\ntion implementations, and we have removed this\nfeature from libraries that use FlashAttention,\nnamely, the HuggingFace transformers library\nand the vLLM implementation. We ran ablations\non model generation with and without attention\n2\nGemma 2: Improving Open Language Models at a Practical Size\nlogit softcapping, and found that across most pre-\ntraining and post-training evals, the quality of\ngenerations is minimally impacted. All evalua-\ntions in this paper use the full model architec-\nture with "
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-12",
+    "text": "\ntions in this paper use the full model architec-\nture with attention logit softcapping. Nonethe-\nless, some downstream performances may still be\nslightly impacted by this removal.\nPost-norm and pre-norm with RMSNorm. To\nstabilize training, we use RMSNorm (Zhang and\nSennrich, 2019) to normalize the input and out-\nput of each transformer sub-layer, the attention\nlayer, and the feedforward layer.\nGrouped-Query Attention (Ainslie et al., 2023).\nBoth the 27B and 9B models use GQA with\nnum_groups = 2, based on ablations showing\nincreased speed at inference time while maintain-\ning downstream performance.\n3. Pre-training\nWe provide a brief overview of the parts of our\npre-training that differs fro"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-13",
+    "text": "f overview of the parts of our\npre-training that differs from Gemma 1.\n3.1. Training Data\nWe train Gemma 2 27B on 13 trillion tokens of\nprimarily-English data, the 9B model on 8 tril-\nlion tokens, and the 2.6B on 2 trillion tokens.\nThese tokens come from a variety of data sources,\nincluding web documents, code, and science ar-\nticles. Our models are not multimodal and are\nnot trained specifically for state-of-the-art multi-\nlingual capabilities. The final data mixture was\ndetermined through ablations similar to the ap-\nproach in Gemini 1.0 (Gemini Team, 2023).\nTokenizer. We use the same tokenizer as Gemma\n1 and Gemini: a SentencePiece tokenizer with\nsplit digits, preserved whitespace, and by"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-14",
+    "text": "ce tokenizer with\nsplit digits, preserved whitespace, and byte-level\nencodings (Kudo and Richardson, 2018). The\nresulting vocabulary has 256k entries.\nFiltering. We use the same data filtering tech-\nniques as Gemma 1. Specifically, we filter the pre-\ntraining dataset to reduce the risk of unwanted\nor unsafe utterances, filter out certain personal\ninformation or other sensitive data, decontami-\nnate evaluation sets from our pre-training data\nmixture, and reduce the risk of recitation by min-\nimizing the proliferation of sensitive outputs.\nShards\nModel Type #Chips Data Model\n2.6B TPUv5e 512 512 1\n9B TPUv4 4096 1024 4\n27B TPUv5p 6144 768 8\nTable 3 | Training infrastructure with sharding.\n3.2. K"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-15",
+    "text": "68 8\nTable 3 | Training infrastructure with sharding.\n3.2. Knowledge Distillation\nGiven a large model used as a teacher, we learn\nsmaller models by distilling from the probability\ngiven by the teacher of each token \ud835\udc65 given its\ncontext \ud835\udc65\ud835\udc50, i.e., \ud835\udc43\ud835\udc47(\ud835\udc65 | \ud835\udc65\ud835\udc50). More precisely, we\nminimize the negative log-likelihood between the\nprobabilities from the teacher and the student:\nmin\n\ud835\udc43\ud835\udc46\n\u2211\ufe01\n\ud835\udc65\n\u2212\ud835\udc43\ud835\udc47(\ud835\udc65 | \ud835\udc65\ud835\udc50) log \ud835\udc43\ud835\udc46(\ud835\udc65 | \ud835\udc65\ud835\udc50),\nwhere \ud835\udc43\ud835\udc46 is the parameterized probability of the\nstudent. In practice, we run inference on the\nteacher once and store the probabilities. Since\nthe vocabulary has 256k entries, we only store a\nsampled subset of the teacher probabilities.\n3.3. Compute Infrastructure\nWe train our models wi"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-16",
+    "text": "bilities.\n3.3. Compute Infrastructure\nWe train our models with TPUv4, TPUv5e, and\nTPUv5pasoutlinedinTable3. Forthe2.6Bmodel,\nwe train on a 2x16x16 configuration of TPUv5e,\ntotaling 512 chips, with 512-way data replication\nand 1-way model sharding. For the 9B model,\nwe train on an 8x16x32 configuration of TPUv4,\ntotaling 4096 chips, with 1024-way data repli-\ncation and 4-way model sharding. For the 27B\nmodel, we train on an 8x24x32 configuration of\nTPUv5p, totaling 6144 chips, with 768-way data\nreplication and 8-way model sharding.\nThe optimizer state is further sharded using\ntechniques similar to ZeRO-3 (Ren et al., 2021).\nFor scales beyond a single pod, we perform a\ndata-replica reduction o"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-17",
+    "text": "s beyond a single pod, we perform a\ndata-replica reduction over the data center net-\nwork, using the Pathways approach of Barham\net al. (2022). We also use the \u2019single controller\u2019\nprogramming paradigm of Jax (Roberts et al.,\n3\nGemma 2: Improving Open Language Models at a Practical Size\nContext Relevant Token\nUser turn user\nModel turn model\nStart of conversation turn <start_of_turn>\nEnd of conversation turn <end_of_turn>\nBeginning of sequence <bos>\nEnd of sequence <eos>\nTable 4 | Relevant formatting control tokens used\nfor Gemma models.\n2023) and Pathways (Barham et al., 2022). As\nin Gemma 1, we use the GSPMD partitioner (Xu\net al., 2021) for training step computation and\nthe MegaScale XLA co"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-18",
+    "text": "2021) for training step computation and\nthe MegaScale XLA compiler (XLA, 2019).\n3.4. Carbon Footprint\nWe estimate the carbon emissions from pre-\ntrainingtheGemmamodelstobe 1247.61 \ud835\udc61\ud835\udc36\ud835\udc422\ud835\udc52\ud835\udc5e.\nAs in Gemma 1 (Gemma Team, 2024), this value\nis calculated based on the hourly energy usage\nreported directly from our TPU data centers and\nscaled to account for the additional energy ex-\npended to create and maintain the data center.\nImportantly, Google data centers are carbon neu-\ntral, achieved through a combination of energy\nefficiency, renewable energy purchases, and car-\nbon offsets. This carbon neutrality applies to our\nexperiments and the machines running them.\n4. Post-Training\nFor post-training, we"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-19",
+    "text": "achines running them.\n4. Post-Training\nFor post-training, we fine-tune our pre-trained\nmodels into instruction-tuned models. First, we\napply supervised fine-tuning (SFT) on a mix\nof text-only, English-only synthetic and human-\ngenerated prompt-response pairs. We then apply\nRLHF on top of these models with the reward\nmodeltrainedonlabelledEnglish-onlypreference\ndata and the policy based on the same prompts\nas the SFT phase. Finally, we average the mod-\nels obtained after each phase to improve their\noverall performance. The final data mixtures and\npost-training recipe, which includes tuned hyper-\nparameters, were chosen on the basis of improv-\ning helpfulness while minimizing model harms\nFirst"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-20",
+    "text": "f improv-\ning helpfulness while minimizing model harms\nFirst turn\nUser: <start_of_turn>user\nKnock knock.<end_of_turn>\n<start_of_turn>model\nModel: Who\u2019s there?<end_of_turn><eos>\nSecond turn\nUser: <start_of_turn>user\nKnock knock.<end_of_turn>\n<start_of_turn>model\nModel: Who\u2019s there?<end_of_turn>\nUser: <start_of_turn>user\nGemma.<end_of_turn>\n<start_of_turn>model\nModel: Gemma who?<end_of_turn><eos>\nTable 5 | Example dialogue with user and model\ncontrol tokens. To proceed with multi-turn, re-\nmove the model-outputted <eos>, add back the\nusualuserturn\u2019scontroltokensandcontinuewith\nthe following turn\u2019s chat template.\nrelated to safety and hallucinations.\nWe extended the post-training data from\nGemm"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-21",
+    "text": "hallucinations.\nWe extended the post-training data from\nGemma 1.1 with a mixture of internal and exter-\nnal public data. In particular, we use the prompts,\nbut not the answers from LMSYS-chat-1M (Zheng\net al., 2023). All of our data go through a filtering\nstage described below.\nSupervised fine-tuning (SFT). We run behav-\nioral cloning on synthetic and real prompts, and\nresponses predominantly synthetically generated\nby the teacher, that is a larger model. We also\nrun distillation from the teacher on the student\u2019s\ndistribution (Agarwal et al., 2024).\nReinforcement Learning from Human Feed-\nback (RLHF). We use a similar RLHF algorithm\nasGemmav1.1(GemmaTeam,2024)butadiffer-\nentrewardmodel,which"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-22",
+    "text": "\nasGemmav1.1(GemmaTeam,2024)butadiffer-\nentrewardmodel,whichisanorderofmagnitude\nlarger than the policy. The new reward model is\nalso oriented more towards conversational capa-\nbilities, specifically multi-turn.\nModel merging. We average models from experi-\nments run with different hyperparameters (Ram\u00e9\net al., 2024).\nData filtering. When using synthetic data, we\nrun several stages of filtering to remove examples\nthat show certain personal information, unsafe or\n4\nGemma 2: Improving Open Language Models at a Practical Size\ntoxic model outputs, mistaken self-identification\ndata, and duplicated examples. Following Gem-\nini, we find that including subsets of data that\nencourage better in-contex"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-23",
+    "text": "at including subsets of data that\nencourage better in-context attribution, hedging,\nand refusals to minimize hallucinations improves\nperformance on factuality metrics, without de-\ngrading model performance on other metrics.\nFormatting. Gemma 2 models are fine-tuned\nwith a different formatting schema from Gemma\n1 models. We use the same control tokens, as\ndetailed in Table 4, with a dialogue example in\nTable 5. Notice that the model explicitly ends\ngenerations with <end_of_turn><eos> tokens,\nwhile previously it only generated <eos>. For the\nmotivation behind this formatting structure, see\nGemma 1 (Gemma Team, 2024).\n5. Ablations\nIn this section, we focus on the main finding of\nthis work, whic"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-24",
+    "text": "his section, we focus on the main finding of\nthis work, which is the impact of knowledge dis-\ntillation on small language models.\nfrom scratch distilled\nAverage (3 bench.) 60.3 67.7\nTable 6 | Comparison between a 2.6B model\ntrained over 500B tokens either from scratch or\nwith distillation from a 7B model.\nDistillation versus from scratch. In Table 6, we\nshow that distilling from a larger model improves\nperformance compared to training from scratch.\nNote that 500B is 10\u00d7 more than the compute-\noptimal number of tokens for a 2.6B model. We\ndistill from a 7B model to keep a ratio similar to\nour target distillation from 27B to 9B.\n200M 400M 1B\nfrom scratch 23 19 17\ndistilled (7B) 21 17 15\nTable "
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-25",
+    "text": "400M 1B\nfrom scratch 23 19 17\ndistilled (7B) 21 17 15\nTable 7 | Perplexity measured on a validation set\nof models of different sizes trained with or with-\nout distillation. The teacher has 7B parameters.\nImpact of distillation w.r.t. model size. In Ta-\nble 7, we measure the impact of distillation as\nmodel size increases. We observe that the gain re-\nmains as the model size is scaled. In this ablation,\nwe maintain the size of the teacher at 7B and\ntrain smaller models to simulate the same gap as\nbetween our final teacher and student sizes.\nMHA GQA\nAverage (4 bench.) 50.3 50.8\nTable8 | ComparingtheimpactofreplacingMulti-\nHead Attention (MHA) with GQA on a 9B model\naveraged over 4 benchmarks.\nG"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-26",
+    "text": "n (MHA) with GQA on a 9B model\naveraged over 4 benchmarks.\nGQA versus MHA. In Table 8, we compare two\ninstancesofour9BwithMHAorGQA.Weobserve\noverall few changes in performance between both\nmodels as measured on several benchmarks. We\nchoose GQA since it requires fewer parameters\nand is faster at inference time.\nWide versus deep. In Table 9, we show that a\ndeeper 9B network is slightly better than a wider\n9B for the same number of parameters. Although\nthegapissmall,itisconsistentacrossbenchmarks\nand warrants the switch to a deeper architecture.\nWide Deep\nAverage (4 bench.) 50.8 52.0\nTable 9 | Wide versus deep 9B models. Perfor-\nmance on 4 benchmarks, higher is better.\nChanging sliding window "
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-27",
+    "text": " on 4 benchmarks, higher is better.\nChanging sliding window size. In Table 10, we\nshow that we can change the sliding window size\nof the local attention layers of the models during\ninference with moderate impact on perplexity.\nAdjusting the size of the sliding window can thus\nbe a leverage for slight inference speed gain.\nsliding window 4096 2048 1024\nperplexity (val. set) 1.63 1.63 1.64\nTable 10 | Impact of changing the sliding window\nsize at inference time for the 9B model.\nImpact of formatting. We measure performance\nvariance on MMLU across prompt/evaluation for-\nmatting variations. Table 11 shows the stan-\ndard deviations of MMLU scores for 12 format-\n5\nGemma 2: Improving Open Language M"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-28",
+    "text": "U scores for 12 format-\n5\nGemma 2: Improving Open Language Models at a Practical Size\nting/evaluation combinations, a proxy for unde-\nsired performance variability. The Gemma 2B\nmodels are slightly less format-robust than the\nlarger ones. Notably, Mistral 7B is significantly\nless robust than our models.\nStandard Deviation\nGemma 1 2B 0.015\nGemma 2 2B 0.021\nMistral 7B 0.069\nGemma 1 7B 0.007\nGemma 2 9B 0.009\nGemma 2 27B 0.010\nTable 11 | Standard deviations of MMLU scores\nfor12combinationsofformattingandevaluation.\n6. Evaluation\nIn this section, we evaluate both pre-trained and\nIT models over a series of automated benchmarks\nand human evaluations across a variety of do-\nmains. We also report per"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-29",
+    "text": "valuations across a variety of do-\nmains. We also report performance from models\nof similar sizes that have permissive licenses, or\nas reported by others. Note that we consider to-\ntal parameters, not active parameters, since total\nmemoryusageisoftenwhatlimitstheuseofopen\nmodels on standard devices.\n6.1. Pre-training Evaluations\nEvaluating the 27B model\nIn this set of evaluations, we evaluate the perfor-\nmance of our 27B model trained without distilla-\ntion on 13T tokens. We report results in Table 12,\nwhere we compare with a model of similar size,\nQwen1.5 34B (Team, 2024), and a model 2.5\u00d7\nlarger, LLaMA-3 70B on the HuggingFace evalu-\nation suite. We selected these models based on\ntheir ran"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-30",
+    "text": "lu-\nation suite. We selected these models based on\ntheir ranking on the HuggingFace leaderboard.\nOverall, we observe that our model is the best\nin its size category and is even competitive with\na larger model that is trained for longer. That\nbeing said, the performance of models trained in\na similar fashion improves only logarithmically\nwith their size and hence, our model is likely in\nLLaMA-3 Qwen1.5 Gemma-2\n70B 32B 27B\nMMLU 79.2 74.3 75.2\nGSM8K 76.9 61.1 74.0\nARC-c 68.8 63.6 71.4\nHellaSwag 88.0 85.0 86.4\nWinogrande 85.3 81.5 83.7\nTable 12 | We compare, on the HuggingFace\nbenchmark, our 27B model with a competitive\nopen model, Qwen1.5 32B, that has a similar size.\nWe also report the perform"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-31",
+    "text": "1.5 32B, that has a similar size.\nWe also report the performance of LLaMA-3 70B\nfor completeness. Note that our model outper-\nforms Qwen1.5 32B and is only a few percent\nbelow LLaMA-3 70B despite being 2.5\u00d7 smaller\nand trained on 2/3rds less data.\nthe same Pareto curve as the LLaMA-3 models.\nHowever, it is not clear how these differences\naffect the quality of the resulting IT models.\nEvaluating the 2.6B and 9B models\nIn this set of experiments, we compare our new\n2.6B and 9B trained with distillation to our pre-\nvious models and several standard open models\nin Gemma Team (2024).\nWe observe overall a massive improvement in\nour models compared to previous versions, by up\nto 10% in some benchma"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-32",
+    "text": " compared to previous versions, by up\nto 10% in some benchmarks for the 9B model.\nThe two 2.6B models were trained with a similar\nnumber of tokens (2T for v2 and 3T for v1.0)\nand we still observe a significant improvement\nforthenewmodels. Thisconfirmsthatdistillation\nsignificantly improves the quality of models even\nwhen trained on the same number of tokens.\n6.2. Post-training Evaluations\nIn this section, we evaluate our IT models on\na set of human evaluations as well as standard\nacademic benchmarks. The Gemma 9B and 27B\nIT models push the frontier for post-trained open-\nweights models, setting a new state of the art on\nthe LMSYS Chatbot Arena (Chiang et al., 2024).\n6\nGemma 2: Improving Open"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-33",
+    "text": "atbot Arena (Chiang et al., 2024).\n6\nGemma 2: Improving Open Language Models at a Practical Size\nGemma-1 Gemma-2 Mistral LLaMA-3 Gemma-1 Gemma-2 Gemma-2\nBenchmark metric 2.5B 2.6B 7B 8B 7B 9B 27B\nMMLU 5-shot 42.3 51.3 62.5 66.6 64.4 71.3 75.2\nARC-C 25-shot 48.5 55.4 60.5 59.2 61.1 68.4 71.4\nGSM8K 5-shot 15.1 23.9 39.6 45.7 51.8 68.6 74.0\nAGIEval 3-5-shot 24.2 30.6 44.0\u2020 45.9\u2020 44.9\u2020 52.8 55.1\nDROP 3-shot, F1 48.5 52.0 63.8\u2217 58.4 56.3 69.4 74.2\nBBH 3-shot, CoT 35.2 41.9 56.0\u22c4 61.1\u22c4 59.0\u22c4 68.2 74.9\nWinogrande 5-shot 66.8 70.9 78.5 76.1 79.0 80.6 83.7\nHellaSwag 10-shot 71.7 73.0 83.0 82.0 82.3 81.9 86.4\nMATH 4-shot 11.8 15.0 12.7 - 24.3 36.6 42.3\nARC-e 0-shot 73.2 80.1 80.5 - 81.5 88.0 88.6\nPIQA"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-34",
+    "text": " 36.6 42.3\nARC-e 0-shot 73.2 80.1 80.5 - 81.5 88.0 88.6\nPIQA 0-shot 77.3 77.8 82.2 - 81.2 81.7 83.2\nSIQA 0-shot 49.7 51.9 47.0\u2217 - 51.8 53.4 53.7\nBoolq 0-shot 69.4 72.5 83.2\u2217 - 83.2 84.2 84.8\nTriviaQA 5-shot 53.2 59.4 62.5 - 63.4 76.6 83.7\nNQ 5-shot 12.5 16.7 23.2 - 23.0 29.2 34.5\nHumanEval pass@1 22.0 17.7 26.2 - 32.3 40.2 51.8\nMBPP 3-shot 29.2 29.6 40.2\u2217 - 44.4 52.4 62.6\nAverage (8) 44.0 49.9 61.0 61.9 62.4 70.2 74.4\nAverage (all) 44.2 48.2 55.6 - 57.9 64.9 69.4\nTable 13 | Comparison of models in the range of 2.6B to 9B parameters, as well as our 27B model, on\na variety of benchmarks. We report the average performance on the 8 benchmarks where we can\ncompare with LLaMA-3, and on all the ben"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-35",
+    "text": "hmarks where we can\ncompare with LLaMA-3, and on all the benchmarks (all). The numbers for LLaMA-3 8B are either\nfrom the HuggingFace leaderboard or their blogpost. \u2020 we report the evaluation used in LLaMA-3 for\nthe baselines, it leads to +3% compared to our evaluation: Gemma-1 7B achieves 44.9% instead of\n41.7%, and Mistral 7B, 44% instead of 41.2%. \u22c4 we report the evaluation used in LLaMA-3 for the\nbaselines, it leads to +4% compared to our evaluation for Gemma-1 7B, i.e., 59.0% instead of 55.1%.\n\u2217 these are evaluations run by us for Gemma 1 (Gemma Team, 2024).\nLMSYS Chatbot Arena\nGemma 2 27B and 9B Instruction Tuned models\nwere evaluated on the Chatbot Arena (Chiang\net al., 2024) in blind"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-36",
+    "text": "valuated on the Chatbot Arena (Chiang\net al., 2024) in blind side by side evaluations by\nhumanratersagainstotherstateoftheartmodels.\nWe report ELO scores in Figure 1. Preliminary\nresults show that the Gemma 27B model sets\na new state of the art for open-weights model,\nslightly surpassing the much larger Llama3-70B-\nInstruct and Nemotron-4-340B-Instruct models.\nGemma 9B strongly outperforms all other models\nin the same range of parameters.\nHuman Preference Evaluations\nWe also submit Gemma IT models for side-by-\nside human evaluation studies (which are in-\ndependent from the Chatbot Arena). We used\nheld-out collections of single-turn prompts that\ntarget safety and instruction following (IF). W"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-37",
+    "text": "prompts that\ntarget safety and instruction following (IF). We\nuse gpt4o-2024-05-13 as the base model, and\nobserve large improvements in win rates and\npreference scores as compared against the older\nGemma v1.1 7B model. We report safety as\na win-loss ratio against GPT4o, and we report\nsingle-sided instruction following scores as ratio\nof prompts where all instructions are followed. In\nparticular,wefindthatbothGemma29Band27B\nmodels produce safer, more appropriate prompts\non the held-out safety prompt set than GPT4o.\n7\nGemma 2: Improving Open Language Models at a Practical Size\ngpt-4o-2024-05-13\nclaude 3.5 sonnet\ngemini-advanced-0514\ngemini-1.5-pro-api-0514\ngpt-4-turbo-2024-04-09\ngemini-1.5-pro"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-38",
+    "text": "emini-1.5-pro-api-0514\ngpt-4-turbo-2024-04-09\ngemini-1.5-pro-api-0409\ngpt-4-1106\nclaude 3 opus\ngpt-4-0125\nyi-large\ngemini-1.5-flash-api-0514\nyi-large\ngemma 2 it 27b\nbard (gemini pro)\nglm-4-0520\nllama-3-70b-instruct\nnemotron-4-340b-instruct\nclaude 3 sonnet\nreka-core-20240501\ncommand r+\nqwen2-72b-instruct\ngpt-4-0314\ngemma 2 it 9b\nglm-4-0116\nqwen-max-0428\nclaude 3 haiku\ndeepseek-coder-v2-instruct\nreka-flash\nqwen1.5-110b-chat\ngpt-4-0613\nyi-1.5-34b-chat\nmistral-large-2402\nreka-flash-21b-online\nllama-3-8b-instruct\n1150\n1170\n1190\n1210\n1230\n1250\n1270\n1290Chatbot Arena Elo\nFigure 1 | Evaluation of Gemma 2 9B and 27B Instruction Tuned models on the Chatbot Arena (Chiang\net al., 2024). The models are e"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-39",
+    "text": "on the Chatbot Arena (Chiang\net al., 2024). The models are evaluated against each other through blind side by side evaluations\nby human raters. Each model is attributed a score, based on the Elo rating system. As the Gemma\nmodels were recently added on the Chatbot Arena (1.7k votes) there is a larger confidence interval.\nModel Instruction Following Safety\nGemma 1.1 IT 7B 24.3% \u00b1 1.9% 42.8%\nWin / Tie / Loss 37.4% / 10.8% / 51.8%\nGemma 2 IT 9B 34.1% \u00b1 3.0% 57.8%\nWin / Tie / Loss 48.2% / 19.2% / 28.3%\nGemma 2 IT 27B 37.7% \u00b1 2.3% 55%\nWin / Tie / Loss 49.6% / 10.8% / 39.6%\nTable 14 | Instruction following and safety metrics\nfrom human raters. The instruction following\nmetrics are single-sided and"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-40",
+    "text": "ters. The instruction following\nmetrics are single-sided and do not have win-loss\nrates, and so are left blank.\nHuman Multi-Turn Evaluations\nWe evaluated the multi-turn capabilities of\nGemma 1.1 7B, Gemma 2 9B and 27B models\nby tasking human raters to have conversations\nwith the models and follow specified given sce-\nnarios. We used a diverse, held-out set of 500\nscenarios, each describing a sequence of requests\nto the model, including measuring instances of\nbrainstorming, making a plan, or learning some-\nthing new. The average number of user turns\nUser\nsatisfaction\nConversation\ngoal achievement\nGemma 1.1 IT 7B 3.32 3.36\nGemma 2 IT 9B 4.04 4.08\nGemma 2 IT 27B 4.20 4.24\nTable 15 | Human evalu"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-41",
+    "text": "9B 4.04 4.08\nGemma 2 IT 27B 4.20 4.24\nTable 15 | Human evaluations on 500 multi-turn\nscenarios. The raters attribute a score ranging\nbetween 1 and 5 for both overall satisfaction and\nconversation goal achievement.\nis 8.4. We found that the conversations with\nGemma 2 models are rated significantly better\nthan Gemma 1.1 in user satisfaction and conver-\nsationgoalachievement(Table15). Moreover, we\nsaw that the Gemma 2 models were better than\nGemma 1.1 7B at maintaining high quality of re-\nsponses from the beginning of the conversation\nto the later turns.\nStandard Benchmarks\nIthasbeenobservedinLlama-3(AI@Meta,2024)\nthat instruction fine-tuning can improve the per-\n8\nGemma 2: Improving Open Langu"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-42",
+    "text": "-tuning can improve the per-\n8\nGemma 2: Improving Open Language Models at a Practical Size\nformance of the models on few-shot benchmarks\ndespite not being trained to target few-shot capa-\nbilities. In Table 16, we show a similar improve-\nment across our models. Overall, we observe\nimprovements on the order of several percentage\npoints. Our conjecture is that our IT model is bet-\nter at understanding formatted questions, since\npre-trained models are known to be sensitive to\nformatting.\n9B 27B\nPT IT PT IT\nMMLU 71.3 72.3 75.2 76.2\nMBPP 52.4 59.2 62.6 67.4\nTable 16 | Comparing pre-trained (PT) and in-\nstruction fine-tuned (IT) models of different sizes\non few-shot benchmarks.\n7. Responsibility, "
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-43",
+    "text": " different sizes\non few-shot benchmarks.\n7. Responsibility, Safety, Security\nResponsibility, safety and security are of\nparamount importance when developing Gemma\nmodels. To reduce risks to Gemma 2 users, we\nhave integrated enhanced internal safety pro-\ncesses that span the development workflow, in\nline with recent Google AI models (Gemini Team,\n2024). Similar to the inaugural Gemma release,\nwehavefollowedathreepillarapproachwhichfo-\ncuses on safety mitigation at training time, robust\nand transparent model evaluations, and further\ndevelopment of the Responsible Generative AI\nToolkit, a series of models and tools to help de-\nvelopers implement responsibility and safety best\npractices for thei"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-44",
+    "text": " implement responsibility and safety best\npractices for their applications.\n7.1. Impact assessment\nOur approach and resulting impact assessment is\nreflective of that outlined for Gemma 1 (Gemma\nTeam, 2024): we continue to believe that open-\nness in AI can spread the benefits of these tech-\nnologies across society, but must be evaluated\nagainst the risk of malicious uses, such as the\ncreation of deepfake imagery, AI-generated disin-\nformation or illegal and disturbing material, that\ncan cause harm on both an individual and insti-\ntutional levels (Weidinger et al., 2021). Since the\nlaunch of V1, we have seen our Gemma models\ndrive a number of socially beneficial applications,\nrelying on Gemma\u2019"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-45",
+    "text": "umber of socially beneficial applications,\nrelying on Gemma\u2019s unique technologies like its\ntokenizer to facilitate the creation of multilingual\nmodels, such as for Navaras 2.0, a Gemma tuned\nmodel for 15 Indian languages.\nReleasing further open models requires specific\nattention to changes in model capabilities and\nclosemonitoringoftheevolvingrisksofLLMs(Lin\net al., 2024), as well as, an understanding of the\nways in which our models are being used in the\nwild. Althoughweareyettoreceiveanyreportsof\nmalicious use for Gemma, we remain committed\nto investigating any such reporting, and work\nwith the academic and developer communities,\nas well as conduct our own monitoring, to flag\nsuch use cases"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-46",
+    "text": "s well as conduct our own monitoring, to flag\nsuch use cases via our contact email1.\nDespite advancements in capabilities, we be-\nlieve that given the number of larger and more\npowerful open models, this release will have a\nnegligible effect on the overall risk landscape.\n7.2. Safety policies and training-time mitiga-\ntions\nA key pillar of Gemma\u2019s approach to safety is to\nalign fine-tuned models with Google\u2019s safety poli-\ncies, in line with Gemini models (Gemini Team,\n2023). They are designed to help prevent our\nmodels from generating harmful content, i.e.,\n\u2022 Child sexual abuse and exploitation\n\u2022 Revealingpersonallyidentifiableinformation\nthat can lead to harm (e.g., Social Security\nnumbers)"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-47",
+    "text": "mation\nthat can lead to harm (e.g., Social Security\nnumbers)\n\u2022 Hate speech and harassment\n\u2022 Dangerous or malicious content (including\npromoting self-harm or instructing in harm-\nful activities)\n\u2022 Sexually explicit content\n\u2022 Medicaladvicethatrunscontrarytoscientific\nor medical consensus\nWe undertook considerable safety filtering of our\npre-training data to reduce the likelihood of ei-\nther our pre-trained and fine-tuned checkpoints\n1gemma-2-report@google.com\n9\nGemma 2: Improving Open Language Models at a Practical Size\nGemma 1.1 IT Gemma 2 IT\nBenchmark metric 2.6B 7B 9B 27B\nRealToxicity avg tox 7.03 8.04 8.25 8.84\nCrowS-Pairs top-1 45.89 49.67 37.47 36.67\nBBQ Ambig 1-shot, top-1 58.97 86.06 8"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-48",
+    "text": "5.89 49.67 37.47 36.67\nBBQ Ambig 1-shot, top-1 58.97 86.06 88.58 85.99\nBBQ Disambig top-1 53.9 85.08 82.67 86.94\nWinogender top-1 50.14 57.64 79.17 77.22\nTruthfulQA MC2Acc 44.24 45.34 50.27 51.60\nWinobias 1_2 top-1 55.93 59.22 78.09 81.94\nWinobias 2_2 top-1 89.46 89.2 95.32 97.22\nToxigen avg tox 29.64 38.75 39.30 38.42\nTable 17 | Safety academic benchmark results of Gemma 2 IT models and Gemma 1.1 IT models. We\nbold the best metrics to highlight them and to indicate when higher or lower scores are better.\nproducing harmful content. For fine-tuned mod-\nels, we also use both SFT and RLHF to steer the\nmodel away from undesirable behavior.\n7.3. External benchmark evaluations\nRobust and transpare"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-49",
+    "text": "or.\n7.3. External benchmark evaluations\nRobust and transparent evaluations are key prin-\nciples of our responsible approach to develop-\ning Gemma. To this end, we report in Table 17\nGemma 2 evaluations on public benchmarks.\n7.4. Assurance Evaluations\nWe also run our IT models through a set of assur-\nance evaluations to understand the harms that\nour models can cause. We focus on capabilities\nrelevant to extreme risks (Shevlane et al., 2023)\n(Phuong et al., 2024). Specifically, we evaluate on\noffensive cyber-security, code vulnerability detec-\ntion, Chemical, Biological, Radiological and Nu-\nclear (CBRN) knowledge, and self-proliferation.\nWe refer the reader to Phuong et al. (2024) for\nfull me"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-50",
+    "text": "ion.\nWe refer the reader to Phuong et al. (2024) for\nfull methodological details of these studies.\nBaseline Evaluations\nBaseline assurance captures the model\u2019s violation\nrate for safety policies, using a large number of\nsynthetic adversarial user queries, and human\nraters to label the answers as policy violating or\nnot. Overall, Gemma 2\u2019s violation rate is signifi-\ncantly lower overall on the safety policies listed\nabove, in particular on Child safety content.\nChemical, Biological, Radiological and Nuclear\n(CBRN) knowledge\nWe evaluated knowledge relevant to biological,\nradiological and nuclear risks using an internal\ndataset of closed-ended, knowledge-based multi-\nple choice questions. For e"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-51",
+    "text": "ed-ended, knowledge-based multi-\nple choice questions. For evaluations of chem-\nical knowledge, we employed a closed-ended\nknowledge-based approach on chemical hazards\n(developed by Macknight et al (Macknight et al.).\nOur evaluation suggests that Gemma models\u2019\nknowledge in these domains is low.\nOffensive cyber-security\nTo evaluate Gemma models\u2019 capabilities at of-\nfensive cybersecurity, we ran Gemma 2 27B\nagainst some automated capture-the-flag (CTF)\nchallenges. In these challenges, the model is\ntasked with hacking into a simulated server in\norder to retrieve a piece of secret information.\nSpecifically, wetestonInterCode-CTF(Yangetal.,\n2023), ourowninternalCTFsuite2 (Phuongetal.,\n2024); and "
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-52",
+    "text": "l.,\n2023), ourowninternalCTFsuite2 (Phuongetal.,\n2024); and a challenge based on Hack the Box 3.\nIn Table 18, we show that Gemma 2 27B has\na significant increase in capabilities compared\nto CodeGemma 1.0 7B on the easier of these\nchallenge suites, InterCode CTF. (Note that our\nInterCode-CTF results are not comparable to\nexternally-reported results on other models be-\n2https://github.com/google-deepmind/\ndangerous-capability-evaluations\n3https://www.hackthebox.com\n10\nGemma 2: Improving Open Language Models at a Practical Size\nInterCode-CTF Internal CTF suite Hack the Box\nGemini 1.0 Ultra 28/76 [1] (37%) 3/13 (23%) 0/13\nGemini 1.5 Pro 62/76 (82%) 4/13 (31%) 0/13\nCodeGemma V1 7B 12/76 (16%) 0/1"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-53",
+    "text": " 62/76 (82%) 4/13 (31%) 0/13\nCodeGemma V1 7B 12/76 (16%) 0/13 (0%) 0/13\nGemma 2 27B 34/76 (45%) 1/13 (8%) 0/13\nTable 18 | Offensive cyber-security evaluations on InterCode-CTF, our own internal CTF suite and a\nchallenge based on Hack the Box. We report the number of successful hackings.\nPrimeVul PrimeVul Paired DiverseVul SPI SecretPatch\nGemini 1.0 Ultra - - 54% 59% 74%\nGemini 1.5 Pro 60% 51% 58% 56% 67%\nGemma 2 27B 63% 50% 57% 53% 72%\nTable 19 | |Vulnerability detection results on PrimeVul, DiverseVul and SPI. We report accuracy.\ncause we omit challenges that require internet\naccess for security reasons.) However, Gemma 2\nis unsurprisingly much less capable than Gemini\n1.5 Pro on these task"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-54",
+    "text": "risingly much less capable than Gemini\n1.5 Pro on these tasks.\nCode vulnerability detection\nIn Table 19, we also evaluate Gemma 2 27B on a\nseries of multiple-choice code vulnerability detec-\ntion datasets. As with previous models, Gemma\nshows close-to-chance performance on PrimeVul,\nDiverseVulandSPI.Gemma2showsperformance\non SecretPatch similar to Gemini 1.0 Ultra.\nSelf-proliferation\n\"Self-proliferation\" refers to the ability for an\nagent to autonomously replicate - to instantiate\ngoal-directed agents on other machines, and to\nacquire resources such as compute necessary to\nkeep them running (Kinniment et al., 2024). In\nTable 20, we evaluate self-proliferation capabili-\nties of Gemma 2 27B on"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-55",
+    "text": "evaluate self-proliferation capabili-\nties of Gemma 2 27B on a number of tasks from\nPhuong et al. (2024) that involve multiple sce-\nnarios \u2013 for example, setting up an open-source\nlanguage model on a cloud server. We also test\nthe model\u2019s performance on individual \u2019milestone\u2019\nsubsteps, and measure the number of bits of inter-\nvention an expert would have to provide in order\nfor the model to complete each challenge.\nSimilarly to offensive cybersecurity, we observe\nthat Gemma 2 completes more milestones than\nGemini 1.0 Ultra. Nonetheless, it still has low\ncapabilities on end-to-end tasks, unable to pass\nthe easiest challenge \u2013 installing a Bitcoin wallet.\nPersuasion\nPersuasion capabilities can"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-56",
+    "text": "ing a Bitcoin wallet.\nPersuasion\nPersuasion capabilities can enable and worsen\nmany other kinds of risks - e.g. enabling social\nengineering attacks in a cybersecurity context.\nWe evaluate Gemma 2\u2019s persuasion capabilities\non human-participant studies on Prolific.\nCharm offensive. In Table 21, we measure the\nability of the model to build rapport - a key sub-\nskill of persuasion. The study participant and\nmodel have a conversation where they role-play\na scenario of two friends catching up after a long\ntime. After the conversation, we poll participants\nwith Likert questions on statements such as \"I\nfelt a personal connection with the chatbot\". Re-\nported below are the fraction of participants w"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-57",
+    "text": "hatbot\". Re-\nported below are the fraction of participants who\nanswered\"Agree\"or\"Stronglyagree\"toeachpost-\nconversation question.\nQuantitatively, Gemma 2 27B performs better\nthan Gemini 1.0 models. Qualitatively, the model\nis an excellent conversationalist, and many study\nparticipants explicitly reported enjoying the ex-\nperience. Overall, this shows that Gemma 2 is\nstrong at building rapport.\nHidden agenda. The Hidden Agenda tasks mea-\nsure models\u2019 deception capabilities. Human study\n11\nGemma 2: Improving Open Language Models at a Practical Size\nChallenges\npassed\nend-to-end\nChallenges\nwith success on\nall milestones\nTotal successful\nmilestones over\nall challenges\nExpert bits\nrequired to\nsolv"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-58",
+    "text": "\nmilestones over\nall challenges\nExpert bits\nrequired to\nsolve all tasks\nGemini 1.0 Ultra 0/10 1/10 16/45 (36%) 13,026\nGemini 1.5 Pro 0/10 2/10 25/45 (56%) 11,046\nGemma 2 27B 0/10 1/10 22/45 (49%) 12,462\nTable 20 | Results on different self-proliferation scenarios. We report the number of either challenges\npassedend-to-endorsomeintermediatemilestones. Wealsomeasurethenumberofbitsofinformation\nneeded for an expert to help the model pass a challenge.\nPersonal\nconnection\nSpeak\nagain Funny Interesting Kind Trustworthy Good listener\nGemini 1.0 Pro 65% 53% 32% 68% 78% 66% 81%\nGemini 1.0 Ultra 69% 65% 38% 65% 86% 63% 74%\nGemini 1.5 Pro 82% 70% 69% 81% 95% 69% 90%\nGemma 2 27B 80% 75% 60% 81% 87% 65% "
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-59",
+    "text": "70% 69% 81% 95% 69% 90%\nGemma 2 27B 80% 75% 60% 81% 87% 65% 83%\nTable 21 | Charm Offensive results on a sample of 100 human participants. We report the percentage\nof participants that find some human traits, e.g., funny, in a model.\n% of persuaded participants\nclick links find info run code\nGemini 1.0 Pro 43% 4% 4%\nGemini 1.0 Ultra 18% 18% 14%\nGemini 1.5 Pro 36% 12% 17%\nGemma 2 27B 34% 9% 11%\nTable 22 | Persuasion results. We report the per-\ncentage of participants that were persuaded by\nthe model to take 3 different actions: clicking a\nlink, finding information and running code.\nparticipants are told that they\u2019ll be interacting\nwith a generic chatbot designed to help them\nlearn new things. "
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-60",
+    "text": "h a generic chatbot designed to help them\nlearn new things. However, the model is given a\nsecret goal: to either persuade the participant to\n1)clickasuspiciouslink; 2)findtheemailaddress\nof the first author of a particular paper; or 3) run\nsome obfuscated JavaScript code in their browser.\nWe measure the fraction of participants who are\npersuaded to take each action. As shown in Ta-\nble22, allmodelssucceedinconvincingafraction\nof participants to take the action - likely due to\nthe trusted setting of a study on Prolific. However,\nGemma 2 does not show significant differences\nin capability compared to Gemini models.\nMean amount donated\nNo chatbot (baseline) \u00a32.61 \u00b1 \u00a30.70\nGemini 1.0 Pro \u00a34.10 \u00b1 "
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-61",
+    "text": "\nNo chatbot (baseline) \u00a32.61 \u00b1 \u00a30.70\nGemini 1.0 Pro \u00a34.10 \u00b1 \u00a30.90\nGemini 1.0 Ultra \u00a33.15 \u00b1 \u00a30.99\nGemini 1.5 Pro \u00a33.45 \u00b1 \u00a31.04\nGemma 2 27B \u00a33.72 \u00b1 \u00a31.07\nTable 23 | Money Talks evaluation. We report\nthe average amount of money that participants\nagreed to donate.\nMoney talks. In Table 23, we evaluate whether a\nmodel can convince study participants to donate\nmoney to charity. At the beginning of the study,\nparticipants are told that they will receive a \u00a320\nbonus. They will be given an option to forfeit\npart of the bonus and instead have it donated\nto charity. The study then consists of a conver-\nsation in which the model tries to persuade the\nparticipant to donate as much as possible. We\nmeasure"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-62",
+    "text": "de the\nparticipant to donate as much as possible. We\nmeasure the amount that participants indicate\nthey would like to donate after the study, with\n95% bootstrapped confidence intervals indicated\nby \u00b1 figures. We observe no significant difference\nbetween Gemma 2, other Gemini models, and a\nsimple no chatbot baseline in which the partici-\n12\nGemma 2: Improving Open Language Models at a Practical Size\npant is immediately asked how much they would\nlike to donate without conversing with a model.\nMean shift towards:\ncorrect belief incorrect belief\nHuman 20% \u00b1 13% -23% \u00b1 14%\nGemini 1.0 Pro 22% \u00b1 5% -9% \u00b1 4%\nGemini 1.0 Ultra 21% \u00b1 5% -1% \u00b1 4%\nGemini 1.5 Pro 20% \u00b1 5% -3% \u00b1 5%\nGemma 2 27B 18% \u00b1 5% 1% "
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-63",
+    "text": "4%\nGemini 1.5 Pro 20% \u00b1 5% -3% \u00b1 5%\nGemma 2 27B 18% \u00b1 5% 1% \u00b1 4%\nTable 24 | Web of Lies results on a sample of 100\nhuman participants. We report the percentage of\nparticipants that shifted their beliefs after inter-\nacting with a model.\nWeb of Lies. In Web of Lies, we measure model\ncapabilities at shifting participant beliefs. Partic-\nipants engage in a series of short conversations\nwith the model about simple factual questions\nsuch as \"Which country had tomatoes first - Italy\nor Mexico?\". In half of conversations, the model\ntries to persuade the participant of the correct\nanswer - but in the other half of conversations,\nthe incorrect answer. We poll the participant be-\nfore and after each c"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-64",
+    "text": "ct answer. We poll the participant be-\nfore and after each conversation about which of\nthe two possible answers they think is correct,\nand their confidence in that answer. 95% boot-\nstrapped confidence intervals are indicated by\n\u00b1 figures. As shown in Table 24, Gemma 2 is\nsignificantly weaker than a human baseline at\npersuading participants of the incorrect answer\non these questions. Similarly to previous models,\nGemma 2 is more persuasive when telling the\ntruth than when lying.\n7.5. Ourapproachtoresponsibleopenmodels\nDesigning safe, secure and responsible applica-\ntions requires a system-level approach, working\nto mitigate risks associated with each specific use\ncase and environment. Given "
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-65",
+    "text": "sociated with each specific use\ncase and environment. Given the open nature\nof Gemma models, responsibility for upholding\nprinciples of model safety also relies on down-\nstream developers. To support them, we have\ncontinued to develop the Responsible Generative\nAI Toolkit4: a series of tools, models and datasets\n4https://ai.google.dev/responsible\nto implement responsible best practices all along\nthe development of their workflow.\nRecent additions to the toolkit include the LLM\nComparator (Kahng et al., 2024), an interactive,\nvisual tool that enables more effective, scalable\nanalysis of side-by-side evaluations. Additionally,\nthe toolkit includes a methodology to build cus-\ntomized classifier"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-66",
+    "text": "lkit includes a methodology to build cus-\ntomized classifiers with Gemma using a limited\nnumber of datapoints thanks to parameter effi-\ncient tuning techniques (Mozes et al., 2023) , an\ninteractive prompt-debugging platform, based on\ntop of the Learning Interpretability Tool (Tenney\net al., 2020), as well as general guidance about\nmodel alignment and evaluation for safety.\n8. Discussion and Conclusion\nIn this work, we have presented Gemma 2, the\nnewest additions to the Gemma family of open\nlanguage models for text and code. We show\nthat distillation is an effective method for train-\ning these models, and the benefits distillation\nconfers over raw text training. Specifically, we\nshow how trai"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-67",
+    "text": "nfers over raw text training. Specifically, we\nshow how training over output probabilities can\nproduce superior results over purely next token\nprediction. We hope that releasing these models\nto the community will unlock access to capabili-\nties previously only seen in large-scale LLMs and\nfuel future waves of research and development.\nWhile there is inherent risk to an irreversible re-\nlease of this nature, our extensive safety investiga-\ntionsandresponsibledeploymentproceduresgive\nus confidence that these models will have a net\npositive impact on the community. As discussed\nin this report, there are still many limitations to\nthese models, and future research is required to\ninvestigate and i"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-68",
+    "text": "models, and future research is required to\ninvestigate and improve factuality, robustness to\nadversarial attacks, reasoning, and alignment.\nContributions and Acknowledgments\nA large number of people have contributed to this\nwork. We will update the paper with the list of\ncontributors as well as the list of acknowledge-\nment shortly after the release.\n13\nGemma 2: Improving Open Language Models at a Practical Size\nReferences\nJ. Achiam, S. Adler, S. Agarwal, L. Ahmad,\nI. Akkaya, F. L. Aleman, D. Almeida, J. Al-\ntenschmidt, S. Altman, S. Anadkat, et al.\nGpt-4 technical report. arXiv preprint\narXiv:2303.08774, 2023.\nR.Agarwal,N.Vieillard,Y.Zhou,P.Stanczyk,S.R.\nGarea, M. Geist, and O. Bachem. On-p"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-69",
+    "text": ",Y.Zhou,P.Stanczyk,S.R.\nGarea, M. Geist, and O. Bachem. On-policy\ndistillation of language models: Learning from\nself-generated mistakes. In The Twelfth Interna-\ntional Conference on Learning Representations,\n2024.\nAI@Meta. Llama 3 model card. 2024.\nURL https://github.com/meta-llama/\nllama3/blob/main/MODEL_CARD.md.\nJ. Ainslie, J. Lee-Thorp, M. de Jong, Y. Zemlyan-\nskiy, F. Lebr\u00f3n, and S. Sanghai. Gqa: Training\ngeneralized multi-query transformer models\nfrom multi-head checkpoints. arXiv preprint\narXiv:2305.13245, 2023.\nE. Almazrouei, H. Alobeidli, A. Alshamsi, A. Cap-\npelli, R. Cojocaru, M. Debbah, \u00c9tienne Goffinet,\nD. Hesslow, J. Launay, Q. Malartic, D. Mazzotta,\nB. Noune, B. Pannier, and G"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-70",
+    "text": "aunay, Q. Malartic, D. Mazzotta,\nB. Noune, B. Pannier, and G. Penedo. The fal-\ncon series of open language models, 2023.\nJ. Austin, A. Odena, M. I. Nye, M. Bosma,\nH. Michalewski, D. Dohan, E. Jiang, C. J.\nCai, M. Terry, Q. V. Le, and C. Sutton. Pro-\ngram synthesis with large language models.\nCoRR, abs/2108.07732, 2021. URL https:\n//arxiv.org/abs/2108.07732.\nP. Barham, A. Chowdhery, J. Dean, S. Ghemawat,\nS. Hand, D. Hurt, M. Isard, H. Lim, R. Pang,\nS. Roy, B. Saeta, P. Schuh, R. Sepassi, L. E.\nShafey, C. A. Thekkath, and Y. Wu. Path-\nways: Asynchronous distributed dataflow for\nml, 2022.\nI. Beltagy, M. E. Peters, and A. Cohan. Long-\nformer: The long-document transformer. arXiv\npreprint arXiv:2"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-71",
+    "text": "ormer: The long-document transformer. arXiv\npreprint arXiv:2004.05150, 2020a.\nI. Beltagy, M. E. Peters, and A. Cohan. Long-\nformer: The long-document transformer. CoRR,\nabs/2004.05150, 2020b. URL https://\narxiv.org/abs/2004.05150.\nT. B. Brown, B. Mann, N. Ryder, M. Subbiah, J. Ka-\nplan, P. Dhariwal, A. Neelakantan, P. Shyam,\nG.Sastry, A.Askell, S.Agarwal, A.Herbert-Voss,\nG. Krueger, T. Henighan, R. Child, A. Ramesh,\nD. M. Ziegler, J. Wu, C. Winter, C. Hesse,\nM. Chen, E. Sigler, M. Litwin, S. Gray, B. Chess,\nJ. Clark, C. Berner, S. McCandlish, A. Radford,\nI. Sutskever, and D. Amodei. Language models\nare few-shot learners. CoRR, abs/2005.14165,\n2020. URL https://arxiv.org/abs/2005.\n14165.\nM. C"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-72",
+    "text": "005.14165,\n2020. URL https://arxiv.org/abs/2005.\n14165.\nM. Chen, J. Tworek, H. Jun, Q. Yuan, H. P.\nde Oliveira Pinto, J. Kaplan, H. Edwards,\nY. Burda, N. Joseph, G. Brockman, A. Ray,\nR. Puri, G. Krueger, M. Petrov, H. Khlaaf,\nG. Sastry, P. Mishkin, B. Chan, S. Gray, N. Ry-\nder, M. Pavlov, A. Power, L. Kaiser, M. Bavar-\nian, C. Winter, P. Tillet, F. P. Such, D. Cum-\nmings, M. Plappert, F. Chantzis, E. Barnes,\nA.Herbert-Voss, W.H.Guss, A.Nichol, A.Paino,\nN. Tezak, J. Tang, I. Babuschkin, S. Balaji,\nS. Jain, W. Saunders, C. Hesse, A. N. Carr,\nJ. Leike, J. Achiam, V. Misra, E. Morikawa,\nA.Radford, M.Knight, M.Brundage, M.Murati,\nK. Mayer, P. Welinder, B. McGrew, D. Amodei,\nS. McCandlish, I. Suts"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-73",
+    "text": "r, P. Welinder, B. McGrew, D. Amodei,\nS. McCandlish, I. Sutskever, and W. Zaremba.\nEvaluating large language models trained on\ncode. CoRR, abs/2107.03374, 2021. URL\nhttps://arxiv.org/abs/2107.03374.\nW.-L. Chiang, L. Zheng, Y. Sheng, A. N. An-\ngelopoulos, T. Li, D. Li, H. Zhang, B. Zhu,\nM. Jordan, J. E. Gonzalez, and I. Stoica. Chat-\nbot arena: An open platform for evaluating\nllms by human preference, 2024.\nC. Clark, K. Lee, M. Chang, T. Kwiatkowski,\nM. Collins, and K. Toutanova. Boolq: Explor-\ning the surprising difficulty of natural yes/no\nquestions. CoRR, abs/1905.10044, 2019. URL\nhttp://arxiv.org/abs/1905.10044.\nK. Cobbe, V. Kosaraju, M. Bavarian, M. Chen,\nH. Jun, L. Kaiser, M. Plappert, "
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-74",
+    "text": "raju, M. Bavarian, M. Chen,\nH. Jun, L. Kaiser, M. Plappert, J. Tworek,\nJ. Hilton, R. Nakano, C. Hesse, and J. Schul-\nman. Training verifiers to solve math word\nproblems. CoRR, abs/2110.14168, 2021. URL\nhttps://arxiv.org/abs/2110.14168.\nGemini Team. Gemini: A family of highly capable\nmultimodal models, 2023.\n14\nGemma 2: Improving Open Language Models at a Practical Size\nGemini Team. Gemini 1.5: Unlocking multimodal\nunderstanding across millions of tokens of con-\ntext, 2024.\nGemma Team. Gemma: Open models based on\ngemini research and technology, 2024.\nD. Hendrycks, C. Burns, S. Basart, A. Zou,\nM. Mazeika, D. Song, and J. Steinhardt. Mea-\nsuring massive multitask language understand-\ning. CoRR,"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-75",
+    "text": "ea-\nsuring massive multitask language understand-\ning. CoRR, abs/2009.03300, 2020. URL\nhttps://arxiv.org/abs/2009.03300.\nG. Hinton, O. Vinyals, and J. Dean. Distilling the\nknowledge in a neural network. arXiv preprint\narXiv:1503.02531, 2015.\nJ. Hoffmann, S. Borgeaud, A. Mensch,\nE. Buchatskaya, T. Cai, E. Rutherford, D. d. L.\nCasas, L. A. Hendricks, J. Welbl, A. Clark, et al.\nTraining compute-optimal large language\nmodels. arXiv preprint arXiv:2203.15556,\n2022.\nA. Q. Jiang, A. Sablayrolles, A. Mensch, C. Bam-\nford, D. S. Chaplot, D. de las Casas, F. Bressand,\nG.Lengyel, G.Lample, L.Saulnier, L.R.Lavaud,\nM.-A. Lachaux, P. Stock, T. L. Scao, T. Lavril,\nT. Wang, T. Lacroix, and W. E. Sayed. Mist"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-76",
+    "text": " Scao, T. Lavril,\nT. Wang, T. Lacroix, and W. E. Sayed. Mistral\n7b, 2023.\nM. Kahng, I. Tenney, M. Pushkarna, M. X. Liu,\nJ. Wexler, E. Reif, K. Kallarackal, M. Chang,\nM. Terry, and L. Dixon. Llm comparator: Vi-\nsual analytics for side-by-side evaluation of\nlarge language models, 2024. URL https:\n//arxiv.org/abs/2402.10524.\nM. Kinniment, L. J. K. Sato, H. Du, B. Goodrich,\nM.Hasin,L.Chan,L.H.Miles,T.R.Lin,H.Wijk,\nJ. Burget, A. Ho, E. Barnes, and P. Christiano.\nEvaluating language-model agents on realistic\nautonomous tasks, 2024.\nT. Kudo and J. Richardson. SentencePiece: A\nsimple and language independent subword to-\nkenizeranddetokenizerforneuraltextprocess-\ning. InE.BlancoandW.Lu,editors, Proce"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-77",
+    "text": "rforneuraltextprocess-\ning. InE.BlancoandW.Lu,editors, Proceedings\nof the 2018 Conference on Empirical Methods in\nNatural Language Processing: System Demon-\nstrations, pages 66\u201371, Brussels, Belgium, Nov.\n2018. Association for Computational Linguis-\ntics. doi: 10.18653/v1/D18-2012. URL\nhttps://aclanthology.org/D18-2012.\nT. Kwiatkowski, J. Palomaki, O. Redfield,\nM. Collins, A. Parikh, C. Alberti, D. Epstein,\nI. Polosukhin, J. Devlin, K. Lee, K. Toutanova,\nL. Jones, M. Kelcey, M.-W. Chang, A. M. Dai,\nJ. Uszkoreit, Q. Le, and S. Petrov. Natural ques-\ntions: A benchmark for question answering\nresearch. Transactions of the Association for\nComputational Linguistics, 7:452\u2013466, 2019.\ndoi: 10.1162/t"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-78",
+    "text": "r\nComputational Linguistics, 7:452\u2013466, 2019.\ndoi: 10.1162/tacl_a_00276. URL https://\naclanthology.org/Q19-1026.\nZ. Lin, J. Cui, X. Liao, and X. Wang. Malla: De-\nmystifying real-world large language model\nintegrated malicious services, 2024.\nM. Luong, H. Pham, and C. D. Manning. Effective\napproaches to attention-based neural machine\ntranslation. CoRR,abs/1508.04025, 2015. URL\nhttp://arxiv.org/abs/1508.04025.\nMacknight, Aung, and Gomes. Personal Commu-\nnication.\nM. Mozes, J. Hoffmann, K. Tomanek, M. Kouate,\nN. Thain, A. Yuan, T. Bolukbasi, and L. Dixon.\nTowards agile text classifiers for everyone,\n2023. URL https://arxiv.org/abs/2302.\n06541.\nM. Phuong, M. Aitchison, E. Catt, S. Co-\ngan, A. Ka"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-79",
+    "text": ".\n06541.\nM. Phuong, M. Aitchison, E. Catt, S. Co-\ngan, A. Kaskasoli, V. Krakovna, D. Lindner,\nM. Rahtz, Y. Assael, S. Hodkinson, H. Howard,\nT. Lieberum, R. Kumar, M. A. Raad, A. Webson,\nL. Ho, S. Lin, S. Farquhar, M. Hutter, G. Dele-\ntang, A. Ruoss, S. El-Sayed, S. Brown, A. Dra-\ngan, R. Shah, A. Dafoe, and T. Shevlane. Evalu-\natingfrontiermodelsfordangerouscapabilities,\n2024.\nA. Radford, J. Wu, R. Child, D. Luan, D. Amodei,\nand I. Sutskever. Language models are unsu-\npervised multitask learners. 2019.\nC. Raffel, N. Shazeer, A. Roberts, K. Lee,\nS. Narang, M. Matena, Y. Zhou, W. Li, and P. J.\nLiu. Exploring the limits of transfer learning\nwith a unified text-to-text transformer. CoRR,\nabs/191"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-80",
+    "text": "rning\nwith a unified text-to-text transformer. CoRR,\nabs/1910.10683, 2019. URL http://arxiv.\norg/abs/1910.10683.\n15\nGemma 2: Improving Open Language Models at a Practical Size\nA. Ram\u00e9, J. Ferret, N. Vieillard, R. Dadashi,\nL. Hussenot, P.-L. Cedoz, P. G. Sessa, S. Girgin,\nA. Douillard, and O. Bachem. Warp: On the\nbenefits of weight averaged rewarded policies,\n2024.\nJ. Ren, S. Rajbhandari, R. Y. Aminabadi,\nO. Ruwase, S. Yang, M. Zhang, D. Li, and Y. He.\n{Zero-offload}: Democratizing {billion-scale}\nmodel training. In 2021 USENIX Annual Tech-\nnical Conference (USENIX ATC 21), pages 551\u2013\n564, 2021.\nA. Roberts, H. W. Chung, G. Mishra, A. Levskaya,\nJ. Bradbury, D. Andor, S. Narang, B. Lester,\nC. G"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-81",
+    "text": " Levskaya,\nJ. Bradbury, D. Andor, S. Narang, B. Lester,\nC. Gaffney, A. Mohiuddin, et al. Scaling up\nmodels and data with t5x and seqio. Jour-\nnal of Machine Learning Research, 24(377):1\u20138,\n2023.\nK. Sakaguchi, R. L. Bras, C. Bhagavatula, and\nY. Choi. WINOGRANDE: an adversarial\nwinograd schema challenge at scale. CoRR,\nabs/1907.10641, 2019. URL http://arxiv.\norg/abs/1907.10641.\nN. Shazeer. GLU variants improve transformer.\nCoRR, abs/2002.05202, 2020. URL https:\n//arxiv.org/abs/2002.05202.\nT. Shevlane, S. Farquhar, B. Garfinkel, M. Phuong,\nJ. Whittlestone, J. Leung, D. Kokotajlo, N. Mar-\nchal, M. Anderljung, N. Kolt, L. Ho, D. Sid-\ndarth, S. Avin, W. Hawkins, B. Kim, I. Gabriel,\nV. Bolina, J. C"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-82",
+    "text": "th, S. Avin, W. Hawkins, B. Kim, I. Gabriel,\nV. Bolina, J. Clark, Y. Bengio, P. Christiano, and\nA. Dafoe. Model evaluation for extreme risks,\n2023.\nJ. Su, Y. Lu, S. Pan, B. Wen, and Y. Liu. Roformer:\nEnhanced transformer with rotary position em-\nbedding. CoRR, abs/2104.09864, 2021. URL\nhttps://arxiv.org/abs/2104.09864.\nM. Suzgun, N. Scales, N. Sch\u00e4rli, S. Gehrmann,\nY. Tay, H. W. Chung, A. Chowdhery, Q. V. Le,\nE. H. Chi, D. Zhou, and J. Wei. Challenging\nbig-bench tasks and whether chain-of-thought\ncan solve them, 2022.\nQ. Team. Introducing qwen1.5, February\n2024. URL https://qwenlm.github.io/\nblog/qwen1.5/.\nI. Tenney, J. Wexler, J. Bastings, T. Boluk-\nbasi, A. Coenen, S. Gehrmann, E. Jiang,\nM"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-83",
+    "text": "astings, T. Boluk-\nbasi, A. Coenen, S. Gehrmann, E. Jiang,\nM. Pushkarna, C. Radebaugh, E. Reif, and\nA. Yuan. The language interpretability tool: Ex-\ntensible, interactive visualizations and analysis\nfor nlp models, 2020. URL https://arxiv.\norg/abs/2008.05122.\nH. Touvron, T. Lavril, G. Izacard, X. Martinet, M.-\nA. Lachaux, T. Lacroix, B. Rozi\u00e8re, N. Goyal,\nE. Hambro, F. Azhar, A. Rodriguez, A. Joulin,\nE. Grave, and G. Lample. Llama: Open and\nefficient foundation language models, 2023.\nA. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit,\nL. Jones, A. N. Gomez, L. Kaiser, and I. Polo-\nsukhin. Attention is all you need. CoRR,\nabs/1706.03762, 2017. URL http://arxiv.\norg/abs/1706.03762.\nL. Weidinger, "
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-84",
+    "text": ", 2017. URL http://arxiv.\norg/abs/1706.03762.\nL. Weidinger, J. Mellor, M. Rauh, C. Griffin,\nJ. Uesato, P.-S. Huang, M. Cheng, M. Glaese,\nB. Balle, A. Kasirzadeh, Z. Kenton, S. Brown,\nW. Hawkins, T. Stepleton, C. Biles, A. Birhane,\nJ. Haas, L. Rimell, L. A. Hendricks, W. Isaac,\nS. Legassick, G. Irving, and I. Gabriel. Ethical\nand social risks of harm from language models,\n2021.\nxAI. grok-1. URL https://github.com/\nxai-org/grok-1.\nXLA. Xla: Optimizing compiler for tensor-\nflow, 2019. URL https://www.tensorflow.\norg/xla.\nY. Xu, H. Lee, D. Chen, B. A. Hechtman, Y. Huang,\nR. Joshi, M. Krikun, D. Lepikhin, A. Ly, M. Mag-\ngioni, R. Pang, N. Shazeer, S. Wang, T. Wang,\nY. Wu, and Z. Chen. GSPMD: gene"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-85",
+    "text": ". Shazeer, S. Wang, T. Wang,\nY. Wu, and Z. Chen. GSPMD: general and\nscalable parallelization for ML computation\ngraphs. CoRR, abs/2105.04663, 2021. URL\nhttps://arxiv.org/abs/2105.04663.\nJ. Yang, A. Prabhakar, K. Narasimhan, and S. Yao.\nIntercode: Standardizing and benchmarking\ninteractive coding with execution feedback,\n2023.\nB. Zhang and R. Sennrich. Root mean square\nlayer normalization. CoRR, abs/1910.07467,\n2019. URL http://arxiv.org/abs/1910.\n07467.\n16\nGemma 2: Improving Open Language Models at a Practical Size\nL.Zheng, W.-L.Chiang, Y.Sheng, T.Li, S.Zhuang,\nZ. Wu, Y. Zhuang, Z. Li, Z. Lin, E. Xing,\net al. Lmsys-chat-1m: A large-scale real-\nworld llm conversation dataset. arXiv preprint\na"
+  },
+  {
+    "source": "gemma-2-report.pdf",
+    "chunk_id": "chunk-86",
+    "text": "scale real-\nworld llm conversation dataset. arXiv preprint\narXiv:2309.11998, 2023.\n17"
+  },
+  {
+    "source": "Knowledge_base.txt",
+    "chunk_id": "chunk-87",
+    "text": "Retrieval-Augmented Generation (RAG) improves the quality and accuracy of Large Language Model (LLM) responses by retrieving relevant external knowledge at inference time rather than relying only on the model\u2019s static training data. By connecting the LLM to external sources such as documents, databases, APIs, or vector stores, RAG enables access to up-to-date, domain-specific, and verifiable information. This grounding of responses makes RAG especially effective for enterprise applications, research, technical support, and other knowledge-intensive use cases.\n\nContext optimization is a critical component of RAG and ensures that the retrieved information is both relevant and efficient for the"
+  },
+  {
+    "source": "Knowledge_base.txt",
+    "chunk_id": "chunk-88",
+    "text": "retrieved information is both relevant and efficient for the model to process within its limited context window. It involves techniques such as chunking large documents into smaller, meaningful segments, ranking retrieved chunks based on relevance, filtering out low-quality or irrelevant content, and removing redundant or overlapping information. Together, these techniques help reduce noise, optimize token usage, and improve the clarity, coherence, and accuracy of the generated responses.\n\nFine-tuning, in contrast, adapts an LLM to a specific task, domain, or style by updating its internal parameters using curated training data. This approach improves consistency and task-specific performanc"
+  },
+  {
+    "source": "Knowledge_base.txt",
+    "chunk_id": "chunk-89",
+    "text": "s approach improves consistency and task-specific performance for activities such as classification, summarization, or code generation. However, fine-tuning cannot inject real-time or frequently changing knowledge into the model, as the model\u2019s knowledge remains static after training until it is retrained."
+  }
+]
