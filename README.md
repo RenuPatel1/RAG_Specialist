@@ -1,4 +1,4 @@
-# RAG App with Streamlit
+# RAG_Specialist App with Streamlit
 
 A production-ready Retrieval-Augmented Generation application built with Streamlit, FAISS, and OpenAI. This demo showcases a complete pipeline for document ingestion, semantic search, and context-aware LLM responses with specialized domain prompts.
 
